@@ -22,11 +22,11 @@
 
 ```sql
 CREATE TABLE IF NOT EXISTS datapoints_<stage.duration>_<stage.resolution>s (
-  metric uuid,"           // Metric UUID.
-  time_start_ms bigint,"  // Lower bound for this row.
-  offset smallint,"       // time_start_ms + offset * precision = timestamp
-  value double,"          // Value for the point.
-  count int,"             // If value is sum, divide by count to get the avg.
+  metric uuid,           # Metric UUID.
+  time_start_ms bigint,  # Lower bound for this row.
+  offset smallint,       # time_start_ms + offset * precision = timestamp
+  value double,          # Value for the point.
+  count int,             # If value is sum, divide by count to get the avg.
   PRIMARY KEY ((metric, time_start_ms), offset)"
 )  WITH CLUSTERING ORDER BY (offset DESC)"
    AND default_time_to_live = <stage.duration>

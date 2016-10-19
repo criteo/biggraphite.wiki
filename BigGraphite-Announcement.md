@@ -57,6 +57,12 @@ Related links:
 * http://www.datastax.com/dev/blog/advanced-time-series-data-modelling
 * https://github.com/criteo/biggraphite/blob/master/CASSANDRA_DESIGN.md
 
+## Some numbers
+
+* QPS
+* Latency
+* Bytes
+
 # The future
 
 * Native API, keeping it simple

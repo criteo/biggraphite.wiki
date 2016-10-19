@@ -6,7 +6,7 @@ People love or hate Graphite (https://graphiteapp.org/, https://github.com/graph
 
 Graphite works using the push model, where applications send points periodically to a metric receiver. It also has fixed period retention and doesn't allow (or work well with) dynamic resolutions. This means that applications usually send their metrics every minutes or so.
 
-Graphs are then rendered using Graphite Web directly, or using a frontend such as [Grafana(http://grafana.org/).
+Graphs are then rendered using Graphite Web directly, or using a frontend such as [Grafana](http://grafana.org/).
 
 # Distributed Time Series Databases
 

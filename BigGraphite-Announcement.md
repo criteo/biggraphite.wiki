@@ -1,7 +1,34 @@
 
 # Graphite
 
+People love or hate Graphite (https://graphiteapp.org/, https://github.com/graphite-project), and whatever might be you advice on it, it's huge part of the open source monitoring ecosystem. It comes with a Django-based real-time graphing system ([Graphite Web](https://github.com/graphite-project/graphite-web)), a metric relay and aggregator ([Carbon|https://github.com/graphite-project/carbon]) and two file based TSDB ([whisper|https://github.com/graphite-project/whisper] and [Ceres|https://github.com/graphite-project/graphite-web]).
+
+Graphite works using the push model, where applications send points periodically to a metric receiver. It also has fixed period retention and doesn't allow (or work well with) dynamic resolutions. This means that applications usually send their metrics every minutes or so.
+
+Graphs are then rendered using Graphite Web directly, or using a frontend such as [Grafana|http://grafana.org/].
+
 # Distributed Time Series Databases
+
+A [Time Series Database|https://en.wikipedia.org/wiki/Time_series_database] also known as TSDB is a database optimized to handle timeseries. TimeSeries can be seen as a sort of `Map<String, SortedMap<DateTime, Double>>`: in other words, a bi-dimensional map indexed by a string (the metric name) and a time and which value is a double. Each metric is basically associated with a series of points. This is pretty useful to represent the evolution of counters and gauges over time.
+
+A distributed TSDB is useful when the load can't be handled by a single machine, or when one wants to improve availability in cause of machine outage. It's the same concept as a regular (distributed database|https://en.wikipedia.org/wiki/Distributed_database).
+
+For us, the need was obivous: we use Graphite as our main monitoring system, and we don't want the loss of a single machine to affect anyone. We also want to be able to simply add new machines if we need to add more capacity, that with a minimal operational cost.
+
+## Graphite clustering
+
+* Graphite clusters + link
+
+## Problems, and requirements
+
+Issues:
+* Fragility of the clustering code on Graphite Web
+* Few tools for Carbon and complex configuration
+
+Requirements:
+* Perfect Graphite compatibility
+* Smooth migration path
+* Fully open-source
 
 ## Existing solutions, and why they didn't work for us
 

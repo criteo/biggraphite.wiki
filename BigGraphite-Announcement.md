@@ -55,7 +55,7 @@ This works, and even has replication features that can be use to make the lost o
 * Adding storage carbon machines is painfull to do without downtime
 * Re-synchronzing replicated nodes takes days
 
-## We need someting better
+## We need something better
 
 We can't afford to just put more man-hours doing maintainance of the current system. Because of that we started looking into something that could fit our needs better. We came up with the following requirements:
 

@@ -18,7 +18,29 @@ For us, the need was obvious: we use Graphite as our main monitoring system, and
 
 ## Graphite clustering
 
-* Graphite clusters + link
+The first limit you'll hit with Graphite is likely to be storage capacity. Today's machines have a few TiB of storage but that a limit that is easy to reach. Carbon comes with ways to shard metrics to multiple carbon-cache instances: it basically uses [consistent hashing](https://en.wikipedia.org/wiki/Consistent_hashing).
+
+```
+                                         +------------------+  +---+
+                                         |                  |  |   |
+                                +-------->  carbon-cache 0  |  |web<-----+
+           +----------------+   |        |                  |  |   |     | +----------------+
+           |                |   |        +------------------+  +---+     | |                |
+points     |  carbon-relay  +---+                                        +-+  graphite-web  |
++---------->                |   |        +------------------+  +---+     | |                |
+           +----------------+   |        |                  |  |   |     | +---------^------+
+                                +-------->  carbon-cache 1  |  |web<-----+           |
+                                         |                  |  |   |                 |
+                                         +------------------+  +---+                 |
+                                                                                     +
+
+                                                                                  Graphs
+```
+
+Some links to know more:
+* http://bitprophet.org/blog/2013/03/07/graphite/
+* https://grey-boundary.io/the-architecture-of-clustering-graphite/
+
 
 ## Problems, and requirements
 

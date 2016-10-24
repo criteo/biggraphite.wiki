@@ -20,46 +20,61 @@ For us, the need was obvious: we use Graphite as our main monitoring system, and
 
 The first limit you'll hit with Graphite is likely to be storage capacity. Today's machines have a few TiB of storage but that a limit that is easy to reach. Carbon comes with ways to shard metrics to multiple carbon-cache instances: it basically uses [consistent hashing](https://en.wikipedia.org/wiki/Consistent_hashing).
 
-```
-                                         +------------------+  +---+
-                                         |                  |  |   |
-                                +-------->  carbon-cache 0  |  |web<-----+
-           +----------------+   |        |                  |  |   |     | +----------------+
-           |                |   |        +------------------+  +---+     | |                |
-points     |  carbon-relay  +---+                                        +-+  graphite-web  |
-+---------->                |   |        +------------------+  +---+     | |                |
-           +----------------+   |        |                  |  |   |     | +---------^------+
-                                +-------->  carbon-cache 1  |  |web<-----+           |
-                                         |                  |  |   |                 |
-                                         +------------------+  +---+                 |
-                                                                                     +
+When retrieving the points to display graph, graphite-web will simply query every machine storing points and merge the results together.
 
-                                                                                  Graphs
+This basically looks like this:
+
+```
+                              +------------------+  +---+
+                              |                  |  |   |
+                     +-------->  carbon-cache 0  |  |web<-----+
++----------------+   |        |                  |  |   |     | +----------------+
+|                |   |        +------------------+  +---+     | |                |
+|  carbon-relay  +---+                                        +-+  graphite-web  |
+|                |   |        +------------------+  +---+     | |                |
++-------^--------+   |        |                  |  |   |     | +---------^------+
+        |            +-------->  carbon-cache 1  |  |web<-----+           |
+        |                     |                  |  |   |                 |
+        |                     +------------------+  +---+                 |
+        +                                                                 +
+     points                                                             graphs
 ```
 
 Some links to know more:
 * http://bitprophet.org/blog/2013/03/07/graphite/
 * https://grey-boundary.io/the-architecture-of-clustering-graphite/
 
+This works, and even has replication features that can be use to make the lost of any machine a no-op. It even have a few tools, like [carbonate](https://github.com/graphite-project/carbonate) and [carbonate-utils](https://github.com/criteo/carbonate-utils) to make it easier to add, remove or resync machines. We've been using that for a few years now, and we found the following drawbacks to the current solution:
 
-## Problems, and requirements
+* The infrastructure is complex to configure and understand:
+   * with three kinds of carbon daemons (relays, aggregator, cache)
+   * graphite-web on the cache machines, and graphite-web as a front
+   * configuration must be kept in sync, even the order of the machines matters
+* The clustering code on Graphite-Web isn't particularely efficient and more than fragile
+   * If any of the Web instances on the storage machines misbehaves, it's likely to affect the system as a whole
+* Adding storage carbon machines is painfull to do without downtime
+* Re-synchronzing replicated nodes takes days
 
-Issues:
-* Fragility of the clustering code on Graphite Web
-* Few tools for Carbon and complex configuration
+## We need someting better
 
-Requirements:
-* Perfect Graphite compatibility
-* Smooth migration path
+We can't afford to just put more man-hours doing maintainance of the current system. Because of that we started looking into something that could fit our needs better. We came up with the following requirements:
+
+* Perfect Graphite compatibility on the write and read paths: we have hundreds of users, thousands of dashboards and we didn't want to break any of this.
+* Easy to configure and administrate: as few settings as possible.
+* Easy to scale up: adding storage capacity should take minutes.
+* Highly available: the loss of any 2 machines should not affect the system.
+* Smooth migration path: importing legacy data must be easy.
 * Fully open-source
 
 ## Existing solutions, and why they didn't work for us
 
+Initially we looked at existing open-source solutions to see if any would work for us.
+
+### Cyanite
+
 ### InfluxDB
 
 ### OpenTSDB
-
-### Cyanite
 
 ### KairosDB
 

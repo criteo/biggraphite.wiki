@@ -107,12 +107,14 @@ The main issue with OpenTSDB is that it requires an Hadoop cluster, and while we
 
 We did not choose KairosDB because of the need of ElasticSearch for its Graphite Plugin, the outdated Cassandra driver and because rollups didn't exist at the time. It seems that some of these issues are fixed now, but a lot of work would still have to be done to have perfect Graphite compatibility.
 
-# Gluing Graphite and Cassandra
+# BigGraphite
 
 ## Graphite plugin API
 
 * Carbon: `TimeSeriesDatabase` https://github.com/graphite-project/carbon/blob/master/lib/carbon/database.py#L21
 * Graphite: `Finder` and `Reader` https://github.com/graphite-project/graphite-web/blob/master/docs/storage-backends.rst
+
+## Choosing a distributed satabase
 
 ## Time Series with Cassandra
 

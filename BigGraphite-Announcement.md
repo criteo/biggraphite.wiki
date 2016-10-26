@@ -97,7 +97,15 @@ Links:
 
 ### OpenTSDB
 
+[OpenTSDB](http://opentsdb.net/) is built on top of H-Base and Hadoop. See http://opentsdb.net/docs/build/html/user_guide/backends/hbase.html for a design overview. OpenTSDB supports rollups, tags, and can have a metric hierarchy. There is some Graphite compatibility support (https://github.com/mikebryant/graphite-opentsdb-finder).
+
+The main issue with OpenTSDB is that it requires an Hadoop cluster, and while we already have a [few of those](http://www.lemondeinformatique.fr/actualites/lire-criteo-etend-son-cluster-hadoop-en-france-61583.html) we did not want to depend on such a complex system for our monitoring infrastructure. We also wanted to deploy this in smaller datacenters if needed.
+
 ### KairosDB
+
+[KairosDB](https://kairosdb.github.io/) is a TSDB similar to OpenTSDB but built on top of Cassandra. It also has some basic Graphite compatibility later. [kairos-carbon](https://github.com/kairosdb/kairos-carbon): a re-implementation of Carbon in java and feeds KairosDB and [graphite-kairosdb](https://github.com/raintank/graphite-kairosdb) and Graphite Web plugin reading from KariosDB (with a dependency on ElasticSearch).
+
+We did not choose KairosDB because of the need of ElasticSearch for its Graphite Plugin, the outdated Cassandra driver and because rollups didn't exist at the time. It seems that some of these issues are fixed now, but a lot of work would still have to be done to have perfect Graphite compatibility.
 
 # Gluing Graphite and Cassandra
 

@@ -72,7 +72,28 @@ Initially we looked at existing open-source solutions to see if any would work f
 
 ### Cyanite
 
+[Cyanite](http://cyanite.io/) is a is a daemon which provides services to store and retrieve timeseries data. It aims to be compatible with the Graphite eco-system. Cyanite stores timeseries data in Apache Cassandra. See http://cyanite.io/concepts.html to learn more about Cyanite's infrastructure.
+
+On the write path, Cyanite supports Carbon protocols with notable different for retention policies and aggregations. On the read path Cyanite has its own API with a basic Graphite plugin to make it Graphite compatible.
+
+We choose not to go with Cyanite for the following reasons:
+* All the points are stored in the same table, which makes compaction inefficient when you have different resolutions.
+* The current index implementation depends on ElasticSearch, which means that two database systems are needed.
+* The Cassandra schema will generate wide-rows for metrics with many points
+
+Links:
+* https://github.com/pyr/cyanite
+* https://github.com/brutasse/graphite-cyanite
+* https://github.com/brutasse/graphite-api
+
 ### InfluxDB
+
+[InfluxDB](https://www.influxdata.com/) is another TSDB. The fact that the clustering feature wasn't available at the time, and would be only be available in the paid version was a no-go for us: https://www.influxdata.com/update-on-influxdb-clustering-high-availability-and-monetization/.
+
+Links:
+* http://dieter.plaetinck.be/post/on-graphite-whisper-and-influxdb/
+* http://dieter.plaetinck.be/post/influxdb-as-graphite-backend-part2/
+* https://github.com/vimeo/graphite-influxdb
 
 ### OpenTSDB
 

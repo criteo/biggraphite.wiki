@@ -111,29 +111,41 @@ We did not choose KairosDB because of the need of ElasticSearch for its Graphite
 
 ## Graphite plugin API
 
+We decided that the best way to integrate with the Graphite ecosystem was to use the Graphite and Carbon plugin systems, more information can be found here:
+
 * Carbon: `TimeSeriesDatabase` https://github.com/graphite-project/carbon/blob/master/lib/carbon/database.py#L21
 * Graphite: `Finder` and `Reader` https://github.com/graphite-project/graphite-web/blob/master/docs/storage-backends.rst
 
-## Choosing a distributed satabase
+Both of these plugins have very straighforward APIs.
+
+## Choosing a distributed database
+
+Then we had to choose which database we would use. Since we need to be able to store hundred of TB of data and millions of points per second we obviously had to go with a distributed database. We had multiple options, including [http://basho.com/products/](Riak) (and [RiakTS](http://docs.basho.com/riak/ts/1.4.0/)). We spoke with people from Hosted Graphite and Raintank about what they use internally, and we ended up with Cassandra, mostly because the outcome was that "anything would work" and we already have some Cassandra clusters at Criteo.
 
 ## Time Series with Cassandra
 
+Cassandra isn't as easy to use as a standard MariaDB would be and the way you store your data will affect your performances a lot.
+
 ### Naive approach
+
+The naïve approach to timeseries in Cassandra would be:
+
 ```sql
 CREATE TABLE IF NOT EXISTS datapoints (
-  metric text,           # Metric
-  timestamp int,         # time_start_ms + offset * precision = timestamp
-  value double,          # Value for the point.
+  metric text,
+  timestamp int,
+  value double,
   PRIMARY KEY (metric, timestamp)"
 )  WITH CLUSTERING ORDER BY (timestamp DESC);
 ```
 
-Issues:
-* Aggregation
-* Expiration
-* Wide rows
+This would have the following issues:
+* You usually can't keep all your metrics at the highest resolution: with such a schema how would you handle downsampling ? "just run a job on the table" isn't an option, re-writing and erasing data would be very costly and reduce the read-performances due to tombstones.
+* [Partitions](http://datascale.io/cassandra-partitioning-and-clustering-keys-explained/) usually don't perform well if they have more than 200k values or are bigger than a few hundred of MB. This basically means that a metric with a resolution of one second could not have more than 3 days of points before being too "big".
 
 ### Final schema
+
+We eventually came up with the following schema:
 
 ```sql
 CREATE TABLE IF NOT EXISTS datapoints_<stage.duration>_<stage.resolution>s (
@@ -148,16 +160,28 @@ CREATE TABLE IF NOT EXISTS datapoints_<stage.duration>_<stage.resolution>s (
    AND memtable_flush_period_in_ms = 300000"
 ```
 
+If you want to know more, it is explained in depth in [CASSANDRA_DESIGN.md](https://github.com/criteo/biggraphite/blob/master/CASSANDRA_DESIGN.md). The main thing is that it creates partitions holding no more than 25k points at once and try to optimize things such as a single read will be done for a typical query.
+
+We also put quite a lot of though on the settings on this table, including:
+- The compaction policy, which uses either TWCS or DTCS depending on the version of cassandra.
+- The memtable flush period: with heavy load it would not be possible to write all the points all the time. Instead we simply bypass the commit logs and only flush the memtable once in a while. With the default settings only 5 minutes of data are at risk of being lost.
+
+Another important things is that there is one dynamically created table per retention-policy. This allows us to store points with the same expiration time in different tables and to get the full benefit of the custom compaction policies. It also make it easier to manage different resolutions separately (repairs, compacts, etc..).
+
 Related links:
 * https://academy.datastax.com/resources/getting-started-time-series-data-modeling
 * http://www.datastax.com/dev/blog/advanced-time-series-data-modelling
-* https://github.com/criteo/biggraphite/blob/master/CASSANDRA_DESIGN.md
 
 ## Some numbers
 
-* QPS
-* Latency
-* Bytes
+BigGraphite is currently running in production, and here are some numbers:
+
+| Environment | carbon servers | Cassandra servers | Points / sec | Queries / sec | Bytes  | Metrics |
+|-------------|----------------|-------------------|--------------|---------------|--------|---------|
+|     test    |        3       |         4         |     100k     |       10      | 500GiB |    2M   |
+|     prod    |        8       |         20        |     500k     |      100      |  5TiB  |   20M   |
+
+`Servers` have 20 Cores, 100GiB of RAM and 2TiB of HDD each. The carbon servers do not have disks.
 
 # The future
 

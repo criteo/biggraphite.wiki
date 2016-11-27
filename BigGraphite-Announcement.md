@@ -172,9 +172,9 @@ Related links:
 * https://academy.datastax.com/resources/getting-started-time-series-data-modeling
 * http://www.datastax.com/dev/blog/advanced-time-series-data-modelling
 
-## Some numbers
+## But, does it work ?
 
-BigGraphite is currently running in production, and here are some numbers:
+BigGraphite is currently running in our test envorinment, and we have a setup in production that isn't fully use yet. Here are some numbers:
 
 | Environment | carbon servers | Cassandra servers | Points / sec | Queries / sec | Bytes  | Metrics |
 |-------------|----------------|-------------------|--------------|---------------|--------|---------|
@@ -183,8 +183,16 @@ BigGraphite is currently running in production, and here are some numbers:
 
 `Servers` have 20 Cores, 100GiB of RAM and 2TiB of HDD each. The carbon servers do not have disks.
 
+So far it has proved quite stable, appart from a few Cassandra hiccups that we are currently debugging. We aren't fully happy with the read performances yet, mostly for queries trying to list metrics based on globs (see [CASSANDRA-12915](https://issues.apache.org/jira/browse/CASSANDRA-12915) for the details, but it is honestly quite good for a first release (most sane queries take less than 500ms).
+
+We would also like to try to reduce the resource usage for writes, currently we topped at ~60k writes/sec per server, and ideally we would like to do more. The bottleneck so far seems to be the CPU (writes are totally asynchronous), and we haven't really try to seriously profile Cassandra yet. We will publish our results later if we make any progress.
+
+But overhall, this is a good replacement for Graphite as soon as you want some redundancy and have more than a few hundred of GB of data. You only need three machines that will hold both Cassandra, Carbon and Graphite-Web and you're good to go! We would be very happy to hear your feedback.
+
 # The future
 
-* Native API, keeping it simple
-* Compatibility: OpenTSDB, InfluxDB
-* Drivers: RiakTS
+Here is what we will trying to build in the future:
+* Administration: work on continuous fsck/repairs/cleanups.
+* Native API: build a native API to access BigGraphite internals and integrate with other tools.
+* Compatibility: add OpenTSDB, InfluxDB writers (and maybe readers ?)
+* Drivers: RiakTS would be a good candidate to write another database driver.

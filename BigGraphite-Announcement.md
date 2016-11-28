@@ -174,7 +174,7 @@ Related links:
 
 ## But, does it work ?
 
-BigGraphite is currently running in our test envorinment, and we have a setup in production that isn't fully use yet. Here are some numbers:
+BigGraphite is currently running in our test environment, and we have a setup in production that isn't fully use yet. Here are some numbers:
 
 | Environment | carbon servers | Cassandra servers | Points / sec | Queries / sec | Bytes  | Metrics |
 |-------------|----------------|-------------------|--------------|---------------|--------|---------|

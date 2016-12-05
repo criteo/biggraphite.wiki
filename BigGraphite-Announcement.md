@@ -120,7 +120,7 @@ Both of these plugins have very straighforward APIs.
 
 ## Choosing a distributed database
 
-Then we had to choose which database we would use. Since we need to be able to store hundred of TB of data and millions of points per second we obviously had to go with a distributed database. We had multiple options, including [http://basho.com/products/](Riak) (and [RiakTS](http://docs.basho.com/riak/ts/1.4.0/)). We spoke with people from Hosted Graphite and Raintank about what they use internally, and we ended up with Cassandra, mostly because the outcome was that "anything would work" and we already have some Cassandra clusters at Criteo.
+Then we had to choose which database we would use. Since we need to be able to store hundred of TB of data and millions of points per second we obviously had to go with a distributed database. We had multiple options, including [Riak](http://basho.com/products/) (and [RiakTS](http://docs.basho.com/riak/ts/1.4.0/)). We spoke with people from Hosted Graphite and Raintank about what they use internally, and we ended up with Cassandra, mostly because the outcome was that "anything would work" and we already have some Cassandra clusters at Criteo.
 
 ## Time Series with Cassandra
 
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS datapoints_<stage.duration>_<stage.resolution>s (
 If you want to know more, it is explained in depth in [CASSANDRA_DESIGN.md](https://github.com/criteo/biggraphite/blob/master/CASSANDRA_DESIGN.md). The main thing is that it creates partitions holding no more than 25k points at once and try to optimize things such as a single read will be done for a typical query.
 
 We also put quite a lot of though on the settings on this table, including:
-- The compaction policy, which uses either TWCS or DTCS depending on the version of cassandra.
+- The compaction policy, which uses either TWCS or DTCS depending on the version of cassandra (https://docs.datastax.com/en/cassandra/3.0/cassandra/operations/opsConfigureCompaction.html)
 - The memtable flush period: with heavy load it would not be possible to write all the points all the time. Instead we simply bypass the commit logs and only flush the memtable once in a while. With the default settings only 5 minutes of data are at risk of being lost.
 
 Another important things is that there is one dynamically created table per retention-policy. This allows us to store points with the same expiration time in different tables and to get the full benefit of the custom compaction policies. It also make it easier to manage different resolutions separately (repairs, compacts, etc..).

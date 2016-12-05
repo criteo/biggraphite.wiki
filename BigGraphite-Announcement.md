@@ -1,7 +1,7 @@
 
 # Graphite
 
-People love or hate Graphite (https://graphiteapp.org/, https://github.com/graphite-project), and whatever might be you advice on it, it's huge part of the open source monitoring ecosystem. It comes with a Django-based real-time graphing system ([Graphite Web](https://github.com/graphite-project/graphite-web)), a metric relay and aggregator ([Carbon](https://github.com/graphite-project/carbon)) and two file based TSDB ([whisper](https://github.com/graphite-project/whisper) and [Ceres](https://github.com/graphite-project/graphite-web)).
+People love or hate Graphite (https://graphiteapp.org/, https://github.com/graphite-project), and whatever might be your take on it, it's huge part of the open source monitoring ecosystem. It comes with a Django-based real-time graphing system ([Graphite Web](https://github.com/graphite-project/graphite-web)), a metric relay and aggregator ([Carbon](https://github.com/graphite-project/carbon)) and two file based TSDB ([whisper](https://github.com/graphite-project/whisper) and [Ceres](https://github.com/graphite-project/graphite-web)).
 
 
 Graphite works using the push model, where applications send points periodically to a metric receiver. It also has fixed period retention and doesn't allow (or work well with) dynamic resolutions. This means that applications usually send their metrics every minutes or so.

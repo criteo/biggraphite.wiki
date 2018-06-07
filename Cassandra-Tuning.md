@@ -47,3 +47,4 @@ In Cassandra.yml:
 
 For the `biggraphite` keyspace, we set `durable_writes = false` and instead set `memtable_flush_period_in_ms = 900000` on the tables. This put us at risk of some data loss if multiple nodes disappear at the same time but greatly enhance write performances.
  
+
